@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý Tác phẩm Nghệ thuật</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="page-wrapper">
+
+    <!-- Header -->
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Triển lãm Nghệ thuật</h1>
+            <p class="page-subtitle">Quản lý danh sách tác phẩm</p>
+        </div>
+        <a th:href="@{/artworks/new}" class="btn btn-primary">
+            Thêm tác phẩm
+        </a>
+    </div>
+
+    <!-- Search & Main Card -->
+    <div class="card">
+
+        <!-- Search Form -->
+        <form th:action="@{/artworks}" method="get" class="search-bar" style="margin-bottom: 20px;">
+            <input type="text"
+                   name="keyword"
+                   th:value="${keyword}"
+                   class="search-input"
+                   placeholder="Tìm theo tên tác phẩm hoặc họa sĩ..."/>
+            <button type="submit" class="btn btn-primary">Tìm kiếm</button>
+            <a th:href="@{/artworks}" class="btn btn-secondary">Xóa lọc</a>
+        </form>
+
+        <!-- Result Info -->
+        <div th:if="${keyword != null and !#strings.isEmpty(keyword)}"
+             style="margin-bottom: 12px; font-size: 0.88rem; color: #4b5563;">
+            Kết quả tìm kiếm cho "<strong th:text="${keyword}"></strong>":
+            <span class="badge badge-info" th:text="${totalElements} + ' tác phẩm'"></span>
+        </div>
+
+        <!-- Table -->
+        <div th:if="${!artworks.isEmpty()}" class="table-wrapper">
+            <table>
+                <thead>
+                <tr>
+                    <th style="width:60px">ID</th>
+                    <th>Tên tác phẩm</th>
+                    <th>Họa sĩ</th>
+                    <th>Ngày sáng tác</th>
+                    <th style="width:160px; text-align:center;">Thao tác</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="artwork, stat : ${artworks}">
+                    <td th:text="${currentPage * 5 + stat.index + 1}" style="color:#9ca3af; font-size:0.85rem;"></td>
+                    <td>
+                        <strong th:text="${artwork.title}"></strong>
+                    </td>
+                    <td th:text="${artwork.artist}"></td>
+                    <td th:text="${#temporals.format(artwork.date, 'dd/MM/yyyy')}"></td>
+                    <td>
+                        <div style="display:flex; flex-direction:row; align-items:center; justify-content:center; gap:6px; flex-wrap:nowrap;">
+                            <a th:href="@{/artworks/edit/{id}(id=${artwork.id})}"
+                               class="btn btn-warning btn-sm">Sửa</a>
+                            <form th:action="@{/artworks/delete/{id}(id=${artwork.id})}"
+                                  method="post"
+                                  onsubmit="return confirmDelete(this)"
+                                  style="display:inline; margin:0;">
+                                <button type="submit" class="btn btn-danger btn-sm">Xóa</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Empty State -->
+        <div th:if="${artworks.isEmpty()}" class="empty-state">
+            <p>Hiện chưa có tác phẩm nào trong triển lãm</p>
+        </div>
+
+        <!-- Pagination -->
+        <div th:if="${totalPages > 1}" class="pagination">
+            <div class="pagination-info">
+                Trang <strong th:text="${currentPage + 1}"></strong>
+                / <strong th:text="${totalPages}"></strong>
+                &nbsp;·&nbsp;
+                Tổng <strong th:text="${totalElements}"></strong> tác phẩm
+            </div>
+            <div class="pagination-controls">
+                <!-- Previous -->
+                <a th:href="@{/artworks(page=${currentPage - 1}, keyword=${keyword})}"
+                   th:class="${currentPage == 0} ? 'page-btn disabled' : 'page-btn'"
+                   th:attr="aria-disabled=${currentPage == 0}">&laquo;</a>
+
+                <!-- Page Numbers -->
+                <th:block th:each="i : ${#numbers.sequence(0, totalPages - 1)}">
+                    <a th:href="@{/artworks(page=${i}, keyword=${keyword})}"
+                       th:text="${i + 1}"
+                       th:class="${i == currentPage} ? 'page-btn active' : 'page-btn'"></a>
+                </th:block>
+
+                <!-- Next -->
+                <a th:href="@{/artworks(page=${currentPage + 1}, keyword=${keyword})}"
+                   th:class="${currentPage == totalPages - 1} ? 'page-btn disabled' : 'page-btn'"
+                   th:attr="aria-disabled=${currentPage == totalPages - 1}">&raquo;</a>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    function confirmDelete(form) {
+        const row = form.closest('tr');
+        const title = row ? row.querySelector('strong').innerText : 'tác phẩm này';
+        return confirm('Bạn có chắc muốn xóa tác phẩm "' + title + '" không?\nHành động này không thể hoàn tác.');
+    }
+</script>
+</body>
+</html>

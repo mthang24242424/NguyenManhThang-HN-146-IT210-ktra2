@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${formAction} + ' Tác phẩm'">Form Tác phẩm</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="page-wrapper">
+
+    <!-- Breadcrumb -->
+    <div class="breadcrumb">
+        <a th:href="@{/artworks}">Trang chủ</a>
+        <span class="breadcrumb-sep">›</span>
+        <span th:text="${formAction} + ' tác phẩm'">Form</span>
+    </div>
+
+    <!-- Header -->
+    <div class="page-header">
+        <div>
+            <h1 class="page-title"
+                th:text="${artwork.id == null} ? 'Thêm Tác phẩm Mới' : 'Chỉnh sửa Tác phẩm'"></h1>
+            <p class="page-subtitle"
+               th:text="${artwork.id == null} ? 'Điền thông tin để thêm tác phẩm vào triển lãm' : 'Chỉnh sửa thông tin tác phẩm'"></p>
+        </div>
+    </div>
+
+    <!-- Form Card -->
+    <div class="card" style="max-width: 600px;">
+        <form th:action="@{/artworks/save}" th:object="${artwork}" method="post">
+            <!-- Hidden id for update -->
+            <input type="hidden" th:field="*{id}"/>
+
+            <!-- Title -->
+            <div class="form-group">
+                <label for="title" class="form-label">
+                    Tên tác phẩm <span class="required">*</span>
+                </label>
+                <input type="text"
+                       id="title"
+                       th:field="*{title}"
+                       th:class="${#fields.hasErrors('title')} ? 'form-control is-invalid' : 'form-control'"
+                       placeholder="Nhập tên tác phẩm (5 - 150 ký tự)"/>
+                <div th:if="${#fields.hasErrors('title')}" class="error-message">
+                    <span th:errors="*{title}"></span>
+                </div>
+            </div>
+
+            <!-- Artist -->
+            <div class="form-group">
+                <label for="artist" class="form-label">
+                    Họa sĩ <span class="required">*</span>
+                </label>
+                <input type="text"
+                       id="artist"
+                       th:field="*{artist}"
+                       th:class="${#fields.hasErrors('artist')} ? 'form-control is-invalid' : 'form-control'"
+                       placeholder="Nhập tên họa sĩ (không có khoảng trắng)"/>
+                <div th:if="${#fields.hasErrors('artist')}" class="error-message">
+                    <span th:errors="*{artist}"></span>
+                </div>
+            </div>
+
+            <!-- Date -->
+            <div class="form-group">
+                <label for="date" class="form-label">
+                    Ngày sáng tác <span class="required">*</span>
+                </label>
+                <input type="date"
+                       id="date"
+                       th:field="*{date}"
+                       th:class="${#fields.hasErrors('date')} ? 'form-control is-invalid' : 'form-control'"
+                       th:max="${#temporals.format(#temporals.createNow(), 'yyyy-MM-dd')}"/>
+                <div th:if="${#fields.hasErrors('date')}" class="error-message">
+                    <span th:errors="*{date}"></span>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary"
+                        th:text="${artwork.id == null} ? 'Thêm tác phẩm' : 'Lưu thay đổi'">
+                    Lưu
+                </button>
+                <a th:href="@{/artworks}" class="btn btn-secondary">Hủy bỏ</a>
+            </div>
+        </form>
+    </div>
+
+</div>
+</body>
+</html>
